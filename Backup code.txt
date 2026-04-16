@@ -1,0 +1,47 @@
+body: ListView.builder(
+  itemCount: todo.length,
+  itemBuilder: (context, index) {
+    final task = todo.getAt(index) as ToDoList;
+    return ToDoTile(
+      taskName: task.taskName,
+      description: task.description,
+      deleteFunction: (context) => deleteTask(index),
+    );
+  },
+),
+////EDIT//////
+void editTask(int index, String newTaskName, String newDescription) {
+  setState(() {
+    // Get the ToDoList item from the Hive box
+    ToDoList toDoListItem = todo.getAt(index) as ToDoList;
+
+    // Update the taskName and description
+    toDoListItem.taskName = newTaskName;
+    toDoListItem.description = newDescription;
+
+    // Save the updated ToDoList item back to Hive
+    todo.putAt(index, toDoListItem);
+  });
+}
+
+void _showEditDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Edit Task'),
+          content: Container(
+            height: 200,
+            child: Column(
+              children: [
+                TextField(
+                  controller: _newTaskNameController,
+                  decoration: InputDecoration(labelText: 'New Task Name'),
+                ),
+                TextField(
+                  controller: _newDescriptionController,
+                  decoration: InputDecoration(labelText: 'New Description'),
+                ),
+              ],
+            ),
+          ),
